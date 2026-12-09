@@ -1,0 +1,14 @@
+# Fail2ban baseline configuration
+# Target: /etc/fail2ban/jail.local
+
+[DEFAULT]
+bantime  = 1h
+findtime = 10m
+maxretry = 5
+backend  = systemd
+banaction = nftables-multiport
+
+[sshd]
+enabled = true
+port    = ssh
+mode    = aggressive
