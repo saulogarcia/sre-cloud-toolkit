@@ -26,6 +26,30 @@ resource "google_compute_subnetwork" "subnet" {
   region                   = var.region
   network                  = google_compute_network.vpc.id
   private_ip_google_access = true
+
+  log_config {
+    aggregation_interval = "INTERVAL_5_SEC"
+    flow_sampling        = 0.5
+    metadata             = "INCLUDE_ALL_METADATA"
+  }
+}
+
+# Explicit Zero Trust default-deny ingress firewall rule (with logging)
+resource "google_compute_firewall" "deny_all_ingress" {
+  name      = "${var.service_name}-deny-all-ingress"
+  network   = google_compute_network.vpc.id
+  direction = "INGRESS"
+  priority  = 65534
+
+  deny {
+    protocol = "all"
+  }
+
+  source_ranges = ["0.0.0.0/0"]
+
+  log_config {
+    metadata = "INCLUDE_ALL_METADATA"
+  }
 }
 
 # Cloud Router + Cloud NAT with Dynamic Port Allocation (prevents SNAT port exhaustion)
